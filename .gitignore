@@ -1,0 +1,11 @@
+# OS junk
+.DS_Store
+
+# User-uploaded whitelabel logos (generated at runtime)
+/uploads/
+
+# Local tooling config (not part of the deliverable app)
+.claude/settings.local.json
+
+# Common local override files
+*.local.php
