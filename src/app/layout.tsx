@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "Nanoclaw — Concierge IA para restaurantes", template: "%s · Nanoclaw" },
-  description: "Micro SaaS para restaurantes: tus clientes piden por chat o voz con un concierge de IA.",
+  description: "Micro SaaS para restaurantes: tus clientes piden por chat con un concierge de IA.",
   icons: { icon: "/logo.png" },
 };
 

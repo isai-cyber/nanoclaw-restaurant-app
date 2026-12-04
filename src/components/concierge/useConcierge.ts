@@ -20,7 +20,7 @@ function writeSessionId(slug: string, id: string) {
   }
 }
 
-/** Estado compartido del concierge (chat de texto y de voz) para un restaurante. */
+/** Estado compartido del concierge para un restaurante. */
 export function useConcierge(slug: string) {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [messages, setMessages] = useState<UIMessage[]>([]);

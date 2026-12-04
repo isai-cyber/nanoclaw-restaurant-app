@@ -12,6 +12,12 @@ export function Orb({ size = 200, active = false, className = "" }: { size?: num
   );
 }
 
-export function MiniOrb({ size = 64, className = "" }: { size?: number; className?: string }) {
-  return <span className={`orb-mini blur-edge inline-block ${className}`} style={{ width: size, height: size }} />;
+/** Orbe pequeño de la barra de entrada: brillo cálido con halo difuso, como en el diseño. */
+export function MiniOrb({ size = 64, active = false, className = "" }: { size?: number; active?: boolean; className?: string }) {
+  return (
+    <span className={`orb-mini ${active ? "is-active" : ""} ${className}`} style={{ width: size, height: size }}>
+      <span className="orb-mini-core" />
+      <span className="orb-mini-shine" />
+    </span>
+  );
 }

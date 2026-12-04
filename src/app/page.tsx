@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { PLANS } from "@/lib/plans";
+import { MiniOrb } from "@/components/concierge/Orb";
 
 const FEATURES = [
   { emoji: "💬", title: "Concierge por chat", text: "Tus clientes dicen su antojo y la IA les muestra platillos de TU menú con foto, precio y botón de pedir." },
-  { emoji: "🎙️", title: "Pedidos por voz", text: "Modo manos libres: hablan, la IA escucha, recomienda y arma el carrito." },
+  { emoji: "🛒", title: "Del antojo al carrito", text: "La IA recomienda según tiempo, presupuesto o antojo y arma el carrito en una conversación." },
   { emoji: "🍳", title: "Cocina y caja", text: "Los pedidos llegan al panel y a la pantalla de cocina al instante. Mesas, reservas, inventario y gastos." },
   { emoji: "🔒", title: "Tus datos, sólo tuyos", text: "Cada restaurante tiene su propio menú, clientes y pedidos, aislados de los demás." },
 ];
@@ -28,7 +29,7 @@ export default function Home() {
             Dime tu antojo,<br />yo me encargo del resto.
           </h1>
           <p className="mt-5 max-w-md text-lg text-[#6b6478]">
-            Dale a tu restaurante un concierge con DeepSeek que recomienda, vende y toma pedidos por chat y voz — con tu propio panel de administración.
+            Dale a tu restaurante un concierge con DeepSeek que recomienda, vende y toma pedidos por chat — con tu propio panel de administración.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link href="/signup" className="btn btn-dark px-6 py-3 text-base">Crear mi restaurante</Link>
@@ -49,7 +50,7 @@ export default function Home() {
             <div className="glass-strong mt-6 flex items-center gap-2 rounded-full p-1.5 pr-1.5 text-sm text-[#a49cb0]">
               <span className="grid h-9 w-9 place-items-center rounded-full bg-white">+</span>
               <span className="flex-1">¿Qué se te antoja?</span>
-              <span className="orb-mini inline-block h-10 w-10" />
+              <MiniOrb size={40} />
             </div>
           </div>
         </div>
@@ -76,7 +77,7 @@ export default function Home() {
                 <li>✓ {p.aiMessagesPerMonth.toLocaleString("es-MX")} mensajes de IA al mes</li>
                 <li>✓ Hasta {p.maxProducts.toLocaleString("es-MX")} platillos</li>
                 <li>✓ {p.maxStaff} usuarios del equipo</li>
-                <li>✓ Chat, voz, cocina, mesas y reservas</li>
+                <li>✓ Chat IA, cocina, mesas y reservas</li>
               </ul>
               <Link href="/signup" className={`btn mt-6 w-full ${key === "PRO" ? "btn-lime" : "btn-dark"}`}>Empezar</Link>
             </div>

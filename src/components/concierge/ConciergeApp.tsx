@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { IconMic, IconPlus, IconSend, IconX } from "../icons";
+import { IconPlus, IconSend, IconX } from "../icons";
 import { MiniOrb, Orb } from "./Orb";
 import { ProductCard } from "./ProductCard";
 import { TopBar } from "./TopBar";
@@ -19,6 +19,7 @@ export function ConciergeApp({ tenant, suggestions }: { tenant: TenantView; sugg
   const [menuOpen, setMenuOpen] = useState(false);
   const [forceHome, setForceHome] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const inChat = c.messages.length > 0 && !forceHome;
 
   useEffect(() => {
@@ -141,6 +142,7 @@ export function ConciergeApp({ tenant, suggestions }: { tenant: TenantView; sugg
             <IconPlus size={22} />
           </button>
           <input
+            ref={inputRef}
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder={inChat ? "Quiero algo diferente, como…" : "¿Qué se te antoja?"}
@@ -153,10 +155,15 @@ export function ConciergeApp({ tenant, suggestions }: { tenant: TenantView; sugg
             </button>
           )}
         </div>
-        <Link href={`/r/${tenant.slug}/voice`} aria-label="Chat de voz" className="relative grid shrink-0 place-items-center">
-          <MiniOrb size={66} />
-          <IconMic size={22} className="absolute text-white/90 drop-shadow" />
-        </Link>
+        <button
+          type="button"
+          aria-label="Enviar"
+          disabled={c.loading}
+          onClick={() => (text.trim() ? submit(text) : inputRef.current?.focus())}
+          className="shrink-0 transition active:scale-90"
+        >
+          <MiniOrb size={64} active={c.loading} />
+        </button>
       </form>
 
       {/* ------------------------------ Menú lateral ------------------------------ */}
@@ -175,7 +182,6 @@ export function ConciergeApp({ tenant, suggestions }: { tenant: TenantView; sugg
             <ul className="mt-4 space-y-1 text-[15px]">
               <li><button type="button" className="w-full rounded-2xl px-3 py-3 text-left hover:bg-white" onClick={() => { setForceHome(true); setMenuOpen(false); }}>🏠 Inicio</button></li>
               <li><button type="button" className="w-full rounded-2xl px-3 py-3 text-left hover:bg-white" onClick={() => { setForceHome(false); setMenuOpen(false); }}>💬 Conversación</button></li>
-              <li><Link className="block rounded-2xl px-3 py-3 hover:bg-white" href={`/r/${tenant.slug}/voice`}>🎙️ Chat de voz</Link></li>
               <li><Link className="block rounded-2xl px-3 py-3 hover:bg-white" href={`/r/${tenant.slug}/cart`}>🛒 Mi carrito ({c.count})</Link></li>
               <li><button type="button" className="w-full rounded-2xl px-3 py-3 text-left hover:bg-white" onClick={() => { setMenuOpen(false); submit("Quiero reservar una mesa"); }}>📅 Reservar mesa</button></li>
               <li><button type="button" className="w-full rounded-2xl px-3 py-3 text-left hover:bg-white" onClick={() => { setMenuOpen(false); submit("¿Cómo va mi pedido?"); }}>📦 Mis pedidos</button></li>

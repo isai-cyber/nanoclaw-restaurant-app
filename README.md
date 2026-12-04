@@ -1,6 +1,6 @@
 # Nanoclaw SaaS — Concierge IA para restaurantes
 
-Micro SaaS **multi-restaurante** en **TypeScript**: cada restaurante tiene su propio menú, pedidos, mesas, clientes y equipo, completamente aislados. Sus clientes piden por **chat o voz** con un concierge de IA (**DeepSeek** orquestado con **LangGraph**), y un **super administrador** gestiona toda la plataforma.
+Micro SaaS **multi-restaurante** en **TypeScript**: cada restaurante tiene su propio menú, pedidos, mesas, clientes y equipo, completamente aislados. Sus clientes piden por **chat** con un concierge de IA (**DeepSeek** orquestado con **LangGraph**), y un **super administrador** gestiona toda la plataforma.
 
 > Versión 2. La versión 1 (PHP + MySQL, un solo restaurante) sigue en el historial de git.
 
@@ -10,7 +10,7 @@ Micro SaaS **multi-restaurante** en **TypeScript**: cada restaurante tiene su pr
 |---|---|---|
 | Landing + planes | `/` | Público |
 | Registro de restaurante (self-service) | `/signup` | Dueños |
-| **App del comensal**: inicio con orbe, chat con tarjetas de platillos, voz, carrito, seguimiento | `/r/{slug}` | Clientes de cada restaurante |
+| **App del comensal**: inicio con orbe, chat con tarjetas de platillos, carrito, seguimiento | `/r/{slug}` | Clientes de cada restaurante |
 | **Panel del restaurante**: resumen, pedidos/POS, cocina (KDS), menú e inventario, mesas y reservas, clientes, gastos y proveedores, equipo, marca y asistente IA | `/dashboard` | OWNER, ADMIN, WAITER, COOK |
 | **Super Admin**: métricas globales (MRR, ventas, uso de IA), alta/suspensión/eliminación de restaurantes, cambio de plan, restablecer contraseñas, **entrar como** un restaurante, gestionar otros super admins | `/admin` | SUPER_ADMIN |
 
@@ -56,7 +56,7 @@ Todas las tablas de negocio llevan `tenant_id` y **todas** las consultas filtran
 
 ## Stack
 
-Next.js 16 (App Router, Server Actions) · React 19 · TypeScript · Tailwind CSS 4 · PostgreSQL + Drizzle ORM · LangGraph.js + `@langchain/deepseek` · JWT (jose) + bcrypt · Web Speech API para voz.
+Next.js 16 (App Router, Server Actions) · React 19 · TypeScript · Tailwind CSS 4 · PostgreSQL + Drizzle ORM · LangGraph.js + `@langchain/deepseek` · JWT (jose) + bcrypt.
 
 ## Puesta en marcha
 
@@ -106,7 +106,7 @@ npm run dev
 src/
   agent/        Grafo LangGraph + herramientas del concierge
   app/
-    r/[slug]/   App del comensal (inicio, voz, carrito, seguimiento)
+    r/[slug]/   App del comensal (inicio y chat, carrito, seguimiento)
     api/r/...   API pública por restaurante (chat, sesión, carrito, checkout, pedido)
     dashboard/  Panel del restaurante + server actions
     admin/      Super administrador + server actions
