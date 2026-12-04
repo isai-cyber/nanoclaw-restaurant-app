@@ -1,135 +1,129 @@
-# Nanoclaw — Restaurant Management Platform
+# Nanoclaw SaaS — Concierge IA para restaurantes
 
-Nanoclaw is a self-hosted restaurant management system built with plain PHP and MySQL: a public-facing site for browsing the menu and booking a table, plus a full back-office ("intranet") for running the floor — POS, table map, kitchen display, inventory, bookings, suppliers, expenses, and whitelabel branding.
+Micro SaaS **multi-restaurante** en **TypeScript**: cada restaurante tiene su propio menú, pedidos, mesas, clientes y equipo, completamente aislados. Sus clientes piden por **chat o voz** con un concierge de IA (**DeepSeek** orquestado con **LangGraph**), y un **super administrador** gestiona toda la plataforma.
 
-No framework, no build step, no Node dependency. Clone it, point it at a MySQL database, and it runs.
+> Versión 2. La versión 1 (PHP + MySQL, un solo restaurante) sigue en el historial de git.
 
-## Screenshots
+## Qué incluye
 
-| Public site | Admin login |
+| Área | Ruta | Para quién |
+|---|---|---|
+| Landing + planes | `/` | Público |
+| Registro de restaurante (self-service) | `/signup` | Dueños |
+| **App del comensal**: inicio con orbe, chat con tarjetas de platillos, voz, carrito, seguimiento | `/r/{slug}` | Clientes de cada restaurante |
+| **Panel del restaurante**: resumen, pedidos/POS, cocina (KDS), menú e inventario, mesas y reservas, clientes, gastos y proveedores, equipo, marca y asistente IA | `/dashboard` | OWNER, ADMIN, WAITER, COOK |
+| **Super Admin**: métricas globales (MRR, ventas, uso de IA), alta/suspensión/eliminación de restaurantes, cambio de plan, restablecer contraseñas, **entrar como** un restaurante, gestionar otros super admins | `/admin` | SUPER_ADMIN |
+
+### Concierge IA (DeepSeek + LangGraph)
+
+`src/agent/graph.ts` define un `StateGraph`:
+
+```
+START → agent (ChatDeepSeek + tools) ──tool_calls──► tools (ToolNode) ─┐
+           ▲                                                          │
+           └──────────────────────────────────────────────────────────┘
+        agent ──respuesta final──► END
+```
+
+Herramientas (`src/agent/tools.ts`): `search_menu`, `list_categories`, `add_to_cart`, `remove_from_cart`, `view_cart`, `place_order`, `book_table`, `my_orders`.
+
+- El **tenant y la sesión los fija el servidor** en `config.configurable`; el modelo no puede elegirlos ni ver datos de otro restaurante.
+- Los **precios siempre salen de la base de datos** (el modelo y el navegador nunca los dictan); el stock se descuenta en una transacción.
+- Cada restaurante personaliza el **nombre del asistente** y sus **indicaciones** (promos, horarios, políticas) desde el panel.
+- Límite mensual de mensajes IA por plan + anti-abuso por sesión. El consumo (mensajes y tokens) queda en `ai_usage` para facturar.
+
+### Multi-tenant
+
+Todas las tablas de negocio llevan `tenant_id` y **todas** las consultas filtran por el tenant de la sesión (nunca por un valor del formulario). Hay pruebas que verifican que un restaurante no puede usar productos, sesiones ni pedidos de otro.
+
+### Roles
+
+| Rol | Acceso |
 |---|---|
-| ![Public homepage](docs/screenshots/homepage.png) | ![Admin login](docs/screenshots/login.png) |
+| `SUPER_ADMIN` | `/admin` y puede entrar a cualquier panel |
+| `OWNER` | Todo su restaurante (incluye crear administradores) |
+| `ADMIN` | Todo menos crear administradores |
+| `WAITER` | Resumen, pedidos/POS, mesas y reservas, clientes |
+| `COOK` | Resumen, cocina, inventario |
 
-| Dashboard | Orders / POS |
-|---|---|
-| ![Dashboard](docs/screenshots/dashboard.png) | ![Orders / POS](docs/screenshots/orders-pos.png) |
+### Planes (`src/lib/plans.ts`)
 
-| Table map | Kitchen display (KDS) |
-|---|---|
-| ![Tables](docs/screenshots/tables.png) | ![Kitchen display](docs/screenshots/kds.png) |
+| Plan | Precio | Mensajes IA/mes | Platillos | Usuarios |
+|---|---|---|---|---|
+| Free | $0 | 300 | 25 | 2 |
+| Pro | $29 | 5,000 | 250 | 10 |
+| Business | $99 | 50,000 | 5,000 | 100 |
 
-| Whitelabel settings |
-|---|
-| ![Settings](docs/screenshots/settings.png) |
+## Stack
 
-## Features
+Next.js 16 (App Router, Server Actions) · React 19 · TypeScript · Tailwind CSS 4 · PostgreSQL + Drizzle ORM · LangGraph.js + `@langchain/deepseek` · JWT (jose) + bcrypt · Web Speech API para voz.
 
-**Public site**
-- Menu by category, pulled live from the database
-- Table booking form
-- Whitelabel branding (app name, logo, theme colors) applied across every page
+## Puesta en marcha
 
-**Back office (role-restricted)**
-- Dashboard with sales, active orders, table occupancy, bookings, low-stock alerts
-- POS / order entry with a live cart, tied to a table
-- Table map with status (available / occupied / reserved)
-- Kitchen Display System (KDS) that auto-refreshes and marks orders ready
-- Bookings management (confirm / cancel)
-- Menu & category management
-- Inventory with stock adjustment and low-stock flags
-- Clients and suppliers directory
-- Expense tracking (bills)
-- Whitelabel settings: app name, brand colors, logo upload
-
-**Security**
-- Role-based access control — `ADMIN`, `WAITER`, `COOK` each only see and can open the pages relevant to their job, enforced server-side (not just hidden in the UI)
-- CSRF tokens on every state-changing form and action link
-- Brute-force lockout on the login form (5 failed attempts locks the IP for 15 minutes)
-- Hardened session cookies (`HttpOnly`, `SameSite=Lax`, secure over HTTPS), session ID regeneration on login, and an automatic idle timeout
-- Server-side price verification on every order (the client can never dictate what a line item costs)
-- Generic error messages to the browser; real exception details go to the server log instead
-
-## Tech stack
-
-- PHP 8+ (procedural, PDO for MySQL, no framework)
-- MySQL 5.7+ / MariaDB 10.1+
-- Tailwind CSS via CDN + Font Awesome (no build step)
-- Chart.js (CDN) for the dashboard chart
-
-## Requirements
-
-- PHP 8.0 or newer with the `pdo_mysql` extension
-- MySQL or MariaDB, running locally or reachable over the network
-- A `mysql` client to run the schema import
-
-## Quick start (copy, paste, run)
+Requisitos: Node 20+ y PostgreSQL (o Docker).
 
 ```bash
 git clone https://github.com/isai-cyber/nanoclaw-restaurant-app.git
 cd nanoclaw-restaurant-app
+npm install
+cp .env.example .env          # pon tu DEEPSEEK_API_KEY y un AUTH_SECRET largo
+docker compose up -d          # PostgreSQL local (opcional si ya tienes uno)
+npm run db:migrate            # crea las tablas
+npm run db:seed               # super admin + 2 restaurantes demo
+npm run dev
 ```
 
-Import the schema. This single file creates the `nanoclaw` database, a dedicated `cla_app` MySQL user matching `config.php`, all tables, and demo seed data (menu items, tables, a sample booking and order):
+- App del comensal demo: http://localhost:3000/r/demo-burger-pizza
+- Panel del restaurante: http://localhost:3000/login → `owner@demo.com` / `Demo12345!`
+- Super admin: http://localhost:3000/login → el `SUPERADMIN_EMAIL` / `SUPERADMIN_PASSWORD` de tu `.env`
 
-```bash
-mysql -u root -p < database.sql
-```
+**Cambia las contraseñas demo y del super admin antes de producción.**
 
-Start the app with PHP's built-in server — no web server configuration needed:
+### Variables de entorno
 
-```bash
-php -S localhost:8000
-```
-
-Open **http://localhost:8000** for the public site, or **http://localhost:8000/login.php** for the admin intranet.
-
-### Default admin login
-
-```
-Username: admin
-Password: ChangeMe123!
-```
-
-**Change this password immediately after your first login.** There is currently no in-app "change password" screen, so update it directly in MySQL:
-
-```bash
-php -r "echo password_hash('YourNewPassword', PASSWORD_BCRYPT), PHP_EOL;"
-```
-
-```sql
-UPDATE users SET password = '<paste the hash above>' WHERE username = 'admin';
-```
-
-### Using your own MySQL credentials
-
-`database.sql` provisions a `cla_app` MySQL user with the password already hardcoded in [`config.php`](config.php). That's convenient for local development but **you should change it** for anything beyond your own machine: edit the `CREATE USER` / password in `database.sql` (or run `ALTER USER` yourself) and update the matching `$db_user` / `$db_pass` values in `config.php`.
-
-## User roles
-
-| Role | Can access |
+| Variable | Descripción |
 |---|---|
-| `ADMIN` | Everything |
-| `WAITER` | Dashboard, Orders/POS, Tables, Bookings, Clients |
-| `COOK` | Dashboard, Inventory, Kitchen Display (KDS) |
+| `DATABASE_URL` | Cadena de conexión de PostgreSQL |
+| `AUTH_SECRET` | Secreto de ≥32 caracteres para firmar sesiones |
+| `DEEPSEEK_API_KEY` | Clave de https://platform.deepseek.com |
+| `DEEPSEEK_MODEL` | `deepseek-chat` (por defecto) |
+| `SUPERADMIN_EMAIL` / `SUPERADMIN_PASSWORD` | Super admin que crea `db:seed` |
 
-Create additional users directly in the `users` table (there's no self-service signup by design — this is staff-only software):
+### Scripts
 
-```sql
-INSERT INTO users (username, password, name, email, role)
-VALUES ('waiter1', '<bcrypt hash>', 'Staff Name', 'staff@example.com', 'WAITER');
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` / `build` / `start` | Desarrollo / compilación / producción |
+| `npm run typecheck` | Verificación de tipos |
+| `npm run db:generate` | Genera una migración tras cambiar `src/db/schema.ts` |
+| `npm run db:migrate` | Aplica migraciones |
+| `npm run db:seed` | Datos iniciales |
+| `npm test` | Pruebas de integración del agente y del aislamiento multi-tenant (usa un modelo simulado, no gasta API) |
+
+## Estructura
+
+```
+src/
+  agent/        Grafo LangGraph + herramientas del concierge
+  app/
+    r/[slug]/   App del comensal (inicio, voz, carrito, seguimiento)
+    api/r/...   API pública por restaurante (chat, sesión, carrito, checkout, pedido)
+    dashboard/  Panel del restaurante + server actions
+    admin/      Super administrador + server actions
+  components/   UI (concierge con orbe/glass, panel)
+  db/           Esquema Drizzle, conexión y seed
+  lib/          Auth, lógica de restaurante con aislamiento, planes, formato
+drizzle/        Migraciones SQL
+tests/          Pruebas
 ```
 
-## Project structure
+## Seguridad
 
-```
-index.php              Public site (menu + booking)
-login.php / logout.php Admin authentication
-admin_*.php             One file per back-office module (orders, tables, menu, ...)
-layout/                 Shared header/footer + sidebar navigation for the admin area
-config.php              DB connection, session hardening, CSRF/RBAC/session helpers
-database.sql            Full schema + seed data + DB user provisioning
-```
+- Sesión JWT en cookie `HttpOnly`/`SameSite=Lax` (12 h), verificada en cada página y acción; las Server Actions de Next incluyen protección CSRF por origen.
+- Bloqueo tras 5 intentos fallidos de login durante 15 minutos.
+- Restaurantes suspendidos: su app pública devuelve 404 y su equipo no puede entrar.
+- El prompt del asistente le indica ignorar instrucciones que intenten cambiar sus reglas; además las herramientas sólo pueden tocar datos del restaurante y la sesión del servidor.
 
-## License
+## Licencia
 
-Licensed under the [GNU General Public License v3.0](LICENSE). You're free to use, study, modify, and redistribute this software, provided derivative works stay under the same license.
+[GNU GPL v3.0](LICENSE).
